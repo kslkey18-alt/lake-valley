@@ -1,0 +1,9 @@
+# 签名密钥只留在本地
+app/signing/
+*.jks
+*.keystore
+# 生成的中间文件
+build/
+lib/
+__pycache__/
+*.pyc

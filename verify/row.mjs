@@ -1,0 +1,11 @@
+// drives the player alone: board, row in every direction, circle the lake, land
+import {boot} from './host.mjs';import {FILES} from './host.mjs';
+const {LV,gl,R}=await boot(64,64,{files:[...FILES,'player.js']});const W=new LV.World(R);await W.load('data/');W.terrain();W.models();W.volumes&&0;W.place();const P=new LV.Player(W);LV.now=0;
+console.log('lap points',P.lap.length,'docks',P.docks.length,'home ok',P.boatOk(...P.home));P.to(50.6,17.2);console.log('stand',P.x.toFixed(2),P.z.toFixed(2),P.gy.toFixed(2),'near',P.nearBoat());P.board();
+let bad=0,ang=0,dist=0,strokes=0;const st=(x,y,run,T)=>{P.in.x=x;P.in.y=y;P.in.run=run;let vm=0;for(let t=0;t<T;t+=1/60){LV.now+=1/60;const ox=P.boat.x,oz=P.boat.z;P.step(1/60);dist+=Math.hypot(P.boat.x-ox,P.boat.z-oz);if(!P.boatOk(P.boat.x,P.boat.z,P.boat.yaw))bad++;if(!Number.isFinite(P.x+P.y+P.z+P.yaw))throw Error('nan');strokes+=P.steps.filter(s=>s.s==='oar').length;P.steps.length=0;P.rings&&(P.rings.length=0);vm=Math.max(vm,Math.abs(P.boat.v));}return vm;};
+st(0,0,0,2);console.log('ahead v',st(0,1,false,12).toFixed(2),'fast',st(0,1,true,12).toFixed(2),'at',P.boat.x.toFixed(1),P.boat.z.toFixed(1));const y0=P.yaw;st(1,0,false,3);console.log('turn right by',((P.yaw-y0)*57.3).toFixed(0),'landing',!!P.landing());st(0,-1,false,5);console.log('back v',P.boat.v.toFixed(2));
+P.stroll(true);let seen=new Set(),far=0;for(let k=0;k<600;k++){st(0,0,false,1);if(!P.auto)throw Error('auto lost');seen.add(P.auto.i);}console.log('drift: way points',seen.size,'of',P.lap.length,'distance',dist.toFixed(0),'blocked frames',bad,'strokes',strokes);
+// random rowing
+let r=1;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647;};let lands=0,tries=0;for(let k=0;k<500;k++){st(rnd()*2-1,rnd()*1.6-.5,rnd()<.4,2);if(k%5===0){tries++;if(P.landing()){lands++;}}}console.log('random: aground frames',bad,'landing possible',lands,'/',tries);
+// row to shore and step out
+let n=0;while(!P.landing()&&n++<200)st(0,1,false,1);const ok=P.alight();console.log('stepped out',ok,'on',P.floor?'planks':'shore',P.gy.toFixed(2),'free',P.free(P.x,P.z,P.gy));st(0,1,false,3);console.log('walks on',P.speed.toFixed(2));P.to(84,37);console.log('boat home again',P.boat.x===P.home[0]);

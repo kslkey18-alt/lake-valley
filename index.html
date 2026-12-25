@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>湖边山谷</title>
+<meta name="claude:search" content="A first-person walk through a mountain lake valley, drawn in real time with ray-traced sunlight, shadows and reflections. Walk with your thumbs or the keyboard along a trail past a log cabin, a jetty, a flower meadow, a waterfall and a pavilion; sit down, swing, or let it stroll by itself. Switch between sun, cloud, mist, rain, storm and snow, four seasons and any hour of the day. A calm walking simulator, interactive 3D nature scene, WebGL landscape.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16241f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="湖边山谷的实时三维画面" tabindex="0"></canvas>
+<div id="fade"></div>
+
+<div id="hud" class="off">
+  <button id="chip" aria-label="天气与时间"><svg><use href="#i-clear"/></svg><b id="chipW">晴朗</b><span id="chipT">16:42</span></button>
+  <nav id="tools">
+    <button id="bMap" aria-label="地图"><svg><use href="#i-map"/></svg></button>
+    <button id="bSound" aria-label="声音" aria-pressed="true"><svg><use href="#i-sound"/></svg></button>
+    <button id="bView" aria-label="画面设置"><svg><use href="#i-tune"/></svg></button>
+    <button id="bHide" aria-label="拍照，隐藏界面"><svg><use href="#i-shot"/></svg></button>
+  </nav>
+  <p id="place" role="status"></p>
+  <p id="hint"></p>
+  <div id="acts">
+    <button id="bSit" hidden><svg><use href="#i-sit"/></svg><span>坐下</span></button>
+    <button id="bStroll" aria-pressed="false"><svg><use href="#i-walk"/></svg><span>漫步</span></button>
+    <button id="bRun" aria-pressed="false"><svg><use href="#i-run"/></svg><span>快走</span></button>
+  </div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+</div>
+<div id="snap" hidden>
+  <button id="bShow" aria-label="显示界面"><svg><use href="#i-x"/></svg></button>
+  <p id="snapNote">走到喜欢的角度，按下快门</p>
+  <button id="bShot" aria-label="按下快门"><i></i></button>
+</div>
+<section id="photo" hidden aria-label="照片">
+  <img id="photoI" alt="刚拍下的湖边山谷">
+  <p id="photoT"></p>
+  <div><button id="photoS">保存照片</button><button id="photoX">继续走走</button></div>
+</section>
+
+<section class="sheet" id="sWeather" hidden aria-label="天气与时间">
+  <header><h2>天气与时间</h2><button class="x" aria-label="关闭"><svg><use href="#i-x"/></svg></button></header>
+  <div class="six" id="wx" role="group" aria-label="天气"></div>
+  <label class="row"><span>天气自己变化<small>每过一天，季节也往前走一步</small></span><input type="checkbox" id="cAuto" role="switch" checked></label>
+  <div class="row time"><span>时间</span><output id="oT">16:42</output></div>
+  <input type="range" id="rT" min="0" max="24" step="0.05" value="16.7" aria-label="时间">
+  <div class="seg" id="tq" role="group" aria-label="常用时间"></div>
+  <label class="row"><span>时间自己流动</span><input type="checkbox" id="cFlow" role="switch" checked></label>
+  <div class="row"><span>季节</span><div class="seg s4" id="ss" role="group" aria-label="季节"></div></div>
+</section>
+
+<section class="sheet" id="sMap" hidden aria-label="地图">
+  <header><h2>去哪儿看看</h2><button class="x" aria-label="关闭"><svg><use href="#i-x"/></svg></button></header>
+  <div id="map"><canvas id="mapC" width="360" height="360"></canvas><div id="pins"></div><i id="me"></i></div>
+  <p class="note">点一个地方，直接走到那里。</p>
+</section>
+
+<section class="sheet" id="sView" hidden aria-label="画面设置">
+  <header><h2>画面</h2><button class="x" aria-label="关闭"><svg><use href="#i-x"/></svg></button></header>
+  <div class="row"><span>画质</span><output id="oQ"></output></div>
+  <div class="seg" id="qs" role="group" aria-label="画质"></div>
+  <div id="eng" hidden><div class="row"><span>画面引擎<small id="oE"></small></span></div><div class="seg" id="es" role="group" aria-label="画面引擎"></div></div>
+  <label class="row"><span>光线追踪<small>关掉可以对比有没有它的差别</small></span><input type="checkbox" id="cRT" role="switch" checked></label>
+  <label class="row"><span>走路时轻微起伏</span><input type="checkbox" id="cBob" role="switch" checked></label>
+  <label class="row"><span>轻音乐<small>零星的几个音，不循环</small></span><input type="checkbox" id="cMus" role="switch" checked></label>
+  <label class="row"><span>转动视角的快慢</span><input type="range" id="rS" min="0.5" max="2" step="0.1" value="1" aria-label="转动视角的快慢"></label>
+  <p class="note keys">电脑上：WASD 走路，拖动鼠标看四周，Shift 快走，E 坐下或上船，M 地图，H 隐藏界面，P 拍照。</p>
+</section>
+
+<div id="cover">
+  <img src="poster.jpg" alt="" id="poster">
+  <div id="intro">
+    <h1>湖边山谷</h1>
+    <p id="lead">一座可以走进去的山谷。光影实时追踪，天气自己会变。</p>
+    <button id="go" hidden>走进山谷</button>
+    <div id="load" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p id="msg">正在把山谷搬过来</p>
+  </div>
+</div>
+
+<svg id="icons" aria-hidden="true">
+  <symbol id="i-clear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+  <symbol id="i-cloudy" viewBox="0 0 24 24"><path d="M8.2 7.6A4 4 0 0 1 15 5.4M7 19h10a4 4 0 0 0 .6-7.95A5.6 5.6 0 0 0 6.9 12.1 3.5 3.5 0 0 0 7 19z"/></symbol>
+  <symbol id="i-mist" viewBox="0 0 24 24"><path d="M4 8h11M18 8h2M3 12h4M10 12h11M5 16h12M9 20h9M7 4h9"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14.5h10a3.8 3.8 0 0 0 .5-7.55A5.4 5.4 0 0 0 7.1 8 3.3 3.3 0 0 0 7 14.5zM8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/></symbol>
+  <symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 14.5h1.5M15.5 14.5H17a3.8 3.8 0 0 0 .5-7.55A5.4 5.4 0 0 0 7.1 8 3.3 3.3 0 0 0 7 14.5M12.8 10.5l-3 5h3.4l-2 5"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M12 6l-2-1.8M12 6l2-1.8M12 18l-2 1.8M12 18l2 1.8"/></symbol>
+  <symbol id="i-boat" viewBox="0 0 24 24"><path d="M3 13.5h18c-.6 3.2-2.6 5-5 5H8c-2.4 0-4.4-1.8-5-5zM6.5 13.5l5-9.5M4.8 16.8 2 21M12 10.2l5.5 3.3"/></symbol>
+  <symbol id="i-shot" viewBox="0 0 24 24"><path d="M4 8h3.4l1.7-2.5h5.8L16.6 8H20v10.5H4z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s6.5-6 6.5-11.2A6.5 6.5 0 0 0 5.5 9.8C5.5 15 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-sit" viewBox="0 0 24 24"><path d="M6 4v9h11M6 13v7M17 13v7M6 9h1"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24"><path d="M4 20c5 0 2-6 7-6s3-6 9-7"/><circle cx="4" cy="20" r="1.2"/><path d="M17.5 4.5L20.5 7l-3 2.5"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<script src="js/gl.js"></script>
+<script src="js/glsl_common.js"></script>
+<script src="js/glsl_geo.js"></script>
+<script src="js/glsl_rt.js"></script>
+<script src="js/glsl_water.js"></script>
+<script src="js/glsl_sky.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/player.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
