@@ -1,4 +1,4 @@
-Font embedded in index.html and src/font.css: a subset of Noto Serif CJK SC Bold
+Font embedded in play.html, intro/ and src/font.css: a subset of Noto Serif CJK SC Bold
 (https://github.com/notofonts/noto-cjk), limited to the characters used in the titles.
 
 Copyright © 2017-2023 Adobe (http://www.adobe.com/).

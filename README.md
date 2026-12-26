@@ -2,7 +2,9 @@
 
 ![秋夜木屋](pictures/秋夜木屋.png)
 
-**安卓安装包：[apk/lake-valley-2.0.apk](apk/lake-valley-2.0.apk)**（约 26 MB，Android 7 以上，不联网、不要任何权限）。点进去后按下载图标，再从手机的「文件管理」里安装。画面用 Vulkan 和硬件光线追踪来画，手机不支持时自动换成普通 Vulkan 或网页引擎。还没有在真手机上量过帧率和发热。
+**在线打开：<https://kslkey18-alt.github.io/lake-valley/>**（往下滑先走一圈；直接进作品是 [play.html](https://kslkey18-alt.github.io/lake-valley/play.html)，要下载约 28 MB）
+
+**安卓安装包：[Releases](https://github.com/kslkey18-alt/lake-valley/releases/latest)**（约 26 MB，Android 7 以上，不联网、不要任何权限）。下载后从手机的「文件管理」里安装；如果存下来的名字变成 `.bin`，改回 `.apk` 就能装。画面用 Vulkan 和硬件光线追踪来画，手机不支持时自动换成普通 Vulkan 或网页引擎。还没有在真手机上量过帧率和发热。
 
 | | |
 |---|---|
@@ -12,7 +14,8 @@
 第一人称漫步的风景场景：640 米见方的湖谷，约 1.3 公里环形步道，11 处可去的地方，10 个能坐的位置。网页自己写的 WebGL 2 引擎，没有用外部模型、贴图、录音或三维库，全部由这里的代码生成。
 
 ## 怎么改
-- 页面与引擎：`index.html`、`style.css`、`js/`（不打包、不压缩，直接改）。
+- 页面与引擎：`play.html`、`style.css`、`js/`（不打包、不压缩，直接改）。
+- 开场页：根目录的 `index.html` 和 `intro/`。里面的画面都是用作品自己的引擎拍的，每张带着远近，滑动时镜头在相邻两张之间往前走（`intro/walk.js`）。
 - 模型、贴图、地形：`tools/`（Python），结果写进 `data/`，中间文件在 `build/`（没有存在这里，要重新生成）。顺序：
   1. 地形：`terrain.py`，另存一份为 `build/terrain_v1.npz`，再跑 `bed.py`（河床、水潭、崖边）→ `place.py`（树的位置）。
   2. 树叶和树：`leaves.py`（单片叶子）→ `foliage_tex.py`（枝条图和 `twigs.pkl`）→ `rebuild_trees.sh`。
@@ -25,7 +28,7 @@
   - 着色器只有一份：改 `js/glsl_*.js` 后跑 `node native/shaders.mjs` 转成 Vulkan 格式；改了 `data/` 就再跑 `node native/scene.mjs`（场景表）和 `node native/images.mjs`（只给电脑上测试用的原图）。硬件光追的两个函数在 `native/rt_hw.glsl`。
   - `native/app.c` 是窗口、画图线程和 Java 的接口；`Engine.java` 记住哪种画法在这台手机上行得通：硬件光追 → 普通 Vulkan → 网页引擎，打不开或崩溃就退一级，用户也能在「画面」里自己选。
   - `native/android.sh` 用 clang 和 lld 直接编出手机的库，不需要 NDK（要用的声明在 `native/ndk/`）。
-- 发布：把 `index.html`、`style.css`、`title.woff2`、`poster.jpg`、`js/`、`data/`、`licenses/` 一起发布到同一个页面。
+- 发布：把 `play.html`、`style.css`、`title.woff2`、`poster.jpg`、`js/`、`data/`、`licenses/` 一起发布；要带开场页就再加上 `index.html` 和 `intro/`。推到 `main` 后 GitHub Pages 会自动更新。安装包放 Releases，不进仓库。
 
 ## 哪些是真的光线追踪
 在着色器里逐像素发射光线，走 128×128 的网格，碰撞树木（枝叶密度体）、房屋和岩石（三角形 BVH）、地形（高度场）：太阳和月亮的阴影、环境遮蔽、最近一盏灯的影子、湖面水洼溪流的倒影、间接光探针。

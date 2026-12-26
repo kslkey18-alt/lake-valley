@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the installable package from the page and the small Android shell. No Android Studio needed: aapt, javac, dx, zipalign, apksigner.
 set -e; unset JAVA_TOOL_OPTIONS; cd "$(dirname "$0")"; J=/usr/lib/android-sdk/platforms/android-23/android.jar; O=/home/user/apk; mkdir -p $O/gen $O/cls $O/stub $O/assets/www $O/out
-for f in index.html style.css title.woff2 poster.jpg; do cp ../$f $O/assets/www/; done; cp -r ../js ../data ../licenses $O/assets/www/
+cp ../play.html $O/assets/www/index.html; for f in style.css title.woff2 poster.jpg; do cp ../$f $O/assets/www/; done; cp -r ../js ../data ../licenses $O/assets/www/
 # the Vulkan renderer: its scene tables, shaders and the library for the phone's processor (native/android.sh builds that one)
 cp ../build/shaders.bin $O/assets/www/data/; sed -i 's|<script src="js/main.js">|<script src="js/native.js"></script>\n&|' $O/assets/www/index.html; grep -q 'js/native.js' $O/assets/www/index.html
 sh ../native/android.sh >/dev/null 2>&1; mkdir -p $O/lib/arm64-v8a; cp ../build/arm/lib/arm64-v8a/libvalley.so $O/lib/arm64-v8a/
